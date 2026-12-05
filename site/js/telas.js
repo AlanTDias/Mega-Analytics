@@ -1,4 +1,4 @@
-import { chave, gerar } from "./nucleo/antipopular.js";
+import { gerar, prepararSorteadas } from "./nucleo/antipopular.js";
 import { tabela } from "./nucleo/probabilidades.js";
 import { desenhar, serieBarras, serieLinha } from "./graficos.js";
 import { bolas, dataBr, elemento, formatar, indicador, inteiro } from "./util.js";
@@ -121,9 +121,12 @@ export function criarBacktest(dados, alvo) {
 }
 
 export function criarGerador(concursos) {
-  const jaSorteadas = new Set(concursos.map((c) => chave(c.dezenas)));
+  const jaSorteadas = prepararSorteadas(concursos.map((c) => c.dezenas));
+  const chances = new Map(tabela().map((l) => [l.dezenas, l]));
   const form = document.getElementById("form-gerador");
+  const dezenas = document.getElementById("dezenas-jogo");
   const quantidade = document.getElementById("qtd-jogos");
+  const chance = document.getElementById("chance-gerador");
   const lista = document.getElementById("lista-jogos");
   const copiar = document.getElementById("copiar-jogos");
   let atuais = [];
@@ -132,7 +135,13 @@ export function criarGerador(concursos) {
     evento.preventDefault();
     const n = Math.min(50, Math.max(1, Number(quantidade.value) || 1));
     quantidade.value = n;
-    atuais = gerar(n, jaSorteadas);
+    const k = Number(dezenas.value);
+    const l = chances.get(k);
+    chance.textContent =
+      k === 6
+        ? `Cada jogo de 6 dezenas: sena 1 em ${inteiro(l.sena)}, quina 1 em ${inteiro(l.quina)}, quadra 1 em ${inteiro(l.quadra)}.`
+        : `Cada jogo de ${k} dezenas equivale a ${inteiro(l.jogos_simples)} jogos simples: sena 1 em ${inteiro(l.sena)}, quina 1 em ${inteiro(l.quina)}, quadra 1 em ${inteiro(l.quadra)}.`;
+    atuais = gerar(n, jaSorteadas, k);
     lista.replaceChildren(
       ...atuais.map((jogo) =>
         elemento("li", {}, bolas(jogo.dezenas), elemento("ul", {}, jogo.motivos.map((m) => elemento("li", {}, m)))),
@@ -140,6 +149,7 @@ export function criarGerador(concursos) {
     );
     copiar.hidden = !atuais.length;
   });
+  dezenas.addEventListener("change", () => form.requestSubmit());
   form.requestSubmit();
 
   copiar.addEventListener("click", async () => {

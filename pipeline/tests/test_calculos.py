@@ -84,6 +84,9 @@ def casos_aleatorios(quantidade=400, semente=7):
 @pytest.mark.skipif(shutil.which("node") is None, reason="node não instalado")
 def test_javascript_igual_ao_python():
     jogos = casos_aleatorios() + [[1, 2, 3, 4, 5, 6], [11, 22, 33, 44, 50, 57], [8, 17, 26, 35, 44, 53]]
+    gerador = random.Random(9)
+    grandes = [sorted(gerador.sample(range(1, 61), k)) for k in range(7, 21) for _ in range(40)]
+    grandes += [sorted(set(jogos[5]) | {58, 59}), sorted(set(jogos[7]) | {2, 9, 31, 47})]
     sorteios = casos_aleatorios(150, semente=3)
     ja = [jogos[5]]
     script = f"""
@@ -91,24 +94,50 @@ def test_javascript_igual_ao_python():
         const ap = await import(base + "antipopular.js");
         const es = await import(base + "estatisticas.js");
         const pr = await import(base + "probabilidades.js");
-        const entrada = JSON.parse(process.argv[1]);
-        const ja = new Set(entrada.ja.map(ap.chave));
+        const fs = await import("node:fs");
+        const entrada = JSON.parse(fs.readFileSync(0, "utf8"));
+        const ja = ap.prepararSorteadas(entrada.ja);
         console.log(JSON.stringify({{
             avaliacoes: entrada.jogos.map((j) => ap.avaliar(j, ja)),
+            grandes: entrada.grandes.map((j) => ap.avaliar(j, ja)),
             carac: entrada.jogos.map((j, i) => es.caracteristicas(j, i ? entrada.jogos[i - 1] : null)),
             freq: es.frequencias(entrada.sorteios),
             atrasos: es.atrasos(entrada.sorteios),
             tabela: pr.tabela(),
         }}));
     """
-    entrada = json.dumps({"jogos": jogos, "sorteios": sorteios, "ja": ja})
-    saida = subprocess.run(["node", "--input-type=module", "-e", script, entrada],
+    entrada = json.dumps({"jogos": jogos, "grandes": grandes, "sorteios": sorteios, "ja": ja})
+    saida = subprocess.run(["node", "--input-type=module", "-e", script], input=entrada,
                            capture_output=True, text=True, encoding="utf-8", check=True)
     js = json.loads(saida.stdout)
 
     ja_py = {mascara(j) for j in ja}
     assert js["avaliacoes"] == [avaliar(j, ja_py) for j in jogos]
+    assert js["grandes"] == [avaliar(j, ja_py) for j in grandes]
+    assert any("contém uma combinação já sorteada" in a["penalidades"] for a in js["grandes"])
     assert js["carac"] == [estatisticas.caracteristicas(j, jogos[i - 1] if i else None) for i, j in enumerate(jogos)]
     assert js["freq"] == estatisticas.frequencias(sorteios)
     assert js["atrasos"] == [list(x) for x in estatisticas.atrasos(sorteios)]
     assert js["tabela"] == probabilidades.tabela()
+
+
+def test_limites_de_6_dezenas_iguais_as_regras_originais():
+    assert antipopular.limites(6) == {"ate31": 3, "pares_seguidos": 1, "sequencia": 3, "linha": 4, "coluna": 3, "diagonal": 3}
+    with pytest.raises(ValueError):
+        antipopular.limites(21)
+
+
+@pytest.mark.parametrize("dezenas", [7, 10, 15, 20])
+def test_aposta_maior_com_jogo_sorteado_dentro(dezenas):
+    sorteado = [7, 19, 34, 42, 53, 58]
+    extras = [d for d in (2, 13, 26, 37, 45, 50, 60, 9, 22, 31, 40, 47, 56, 15) if d not in sorteado][: dezenas - 6]
+    avaliacao = avaliar(sorteado + extras, {mascara(sorteado)})
+    assert "contém uma combinação já sorteada" in avaliacao["penalidades"]
+    assert len(avaliacao["dezenas"]) == dezenas
+
+
+@pytest.mark.parametrize("dezenas", [6, 8, 12, 16, 20])
+def test_aprovacao_parecida_em_todos_os_tamanhos(dezenas):
+    gerador = random.Random(dezenas)
+    aprovados = sum(antipopular.pouco_popular(gerador.sample(range(1, 61), dezenas)) for _ in range(3000))
+    assert 0.15 < aprovados / 3000 < 0.6

@@ -87,10 +87,14 @@
         <p>Gera jogos fora dos padrões que muita gente escolhe: datas de aniversário, sequências, desenhos no volante, combinações já sorteadas e jogos famosos.</p>
         <p class="destaque">Isso <strong>não aumenta</strong> a chance de acertar. Todo jogo tem a mesma chance. A vantagem é outra: se ganhar, há menos gente com o mesmo jogo para dividir o prêmio.</p>
         <form class="filtro" id="form-gerador">
+          <label>Dezenas por jogo
+            <select id="dezenas-jogo"><option value="6">6 dezenas</option><option value="7">7 dezenas</option><option value="8">8 dezenas</option><option value="9">9 dezenas</option><option value="10">10 dezenas</option><option value="11">11 dezenas</option><option value="12">12 dezenas</option><option value="13">13 dezenas</option><option value="14">14 dezenas</option><option value="15">15 dezenas</option><option value="16">16 dezenas</option><option value="17">17 dezenas</option><option value="18">18 dezenas</option><option value="19">19 dezenas</option><option value="20">20 dezenas</option></select>
+          </label>
           <label>Quantidade de jogos <input type="number" id="qtd-jogos" min="1" max="50" value="5"></label>
           <button type="submit" class="botao">Gerar jogos</button>
           <button type="button" class="botao secundario" id="copiar-jogos" hidden>Copiar jogos</button>
         </form>
+        <p class="nota" id="chance-gerador"></p>
       </article>
       <ol class="jogos" id="lista-jogos"></ol>
     </section>
