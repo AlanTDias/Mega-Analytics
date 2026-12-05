@@ -86,7 +86,7 @@ def avaliar(dezenas: Sequence[int], ja_sorteadas: Collection[int] = frozenset())
         f"{6 - ate31} dezenas acima de 31, fora das datas de calendário",
         "sem números seguidos" if pares_seguidos == 0 else "só 1 par de números seguidos",
         f"no máximo {max_linha} por linha, {max_coluna} por coluna e {max_diagonal} por diagonal do volante",
-        f"{pares} pares e {6 - pares} ímpares",
+        f"{pares} {'par' if pares == 1 else 'pares'} e {6 - pares} {'ímpar' if pares == 5 else 'ímpares'}",
         "nunca sorteada e fora da lista de jogos famosos",
     ]
     return {

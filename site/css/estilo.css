@@ -159,7 +159,7 @@ output { font-weight: 600; color: var(--texto); font-size: 1.1rem; }
 }
 
 .jogos { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
-.jogos li { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); padding: 0.8rem 1rem; }
+.jogos > li { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); padding: 0.8rem 1rem; }
 .jogos ul { margin: 0.4rem 0 0; padding-left: 1.1rem; color: var(--texto-suave); font-size: 0.85rem; }
 
 .tabela-rolagem { overflow-x: auto; }

@@ -63,7 +63,7 @@ export function avaliar(dezenas, jaSorteadas = new Set()) {
     `${6 - ate31} dezenas acima de 31, fora das datas de calendário`,
     paresSeguidos === 0 ? "sem números seguidos" : "só 1 par de números seguidos",
     `no máximo ${maxLinha} por linha, ${maxColuna} por coluna e ${maxDiagonal} por diagonal do volante`,
-    `${pares} pares e ${6 - pares} ímpares`,
+    `${pares} ${pares === 1 ? "par" : "pares"} e ${6 - pares} ${pares === 5 ? "ímpar" : "ímpares"}`,
     "nunca sorteada e fora da lista de jogos famosos",
   ];
   return {
