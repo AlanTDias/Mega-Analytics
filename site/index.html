@@ -17,6 +17,7 @@
       <a href="#estatisticas" role="tab" data-aba="estatisticas">Estatísticas</a>
       <a href="#backtest" role="tab" data-aba="backtest">Backtest</a>
       <a href="#gerador" role="tab" data-aba="gerador">Gerador</a>
+      <a href="#conferir" role="tab" data-aba="conferir">Conferir</a>
       <a href="#probabilidades" role="tab" data-aba="probabilidades">Probabilidades</a>
     </nav>
   </header>
@@ -97,6 +98,46 @@
         <p class="nota" id="chance-gerador"></p>
       </article>
       <ol class="jogos" id="lista-jogos"></ol>
+    </section>
+
+    <section id="aba-conferir" class="aba" role="tabpanel" hidden>
+      <article class="cartao">
+        <h2>Conferir jogo</h2>
+        <p class="nota">Marque de 6 a 20 dezenas no volante ou digite os números. Depois veja os acertos num concurso, em todo o histórico ou em sorteios simulados.</p>
+        <div class="volante" id="volante" aria-label="Volante com as dezenas de 1 a 60"></div>
+        <form class="filtro" id="form-aposta">
+          <label class="campo-largo">Dezenas <input type="text" id="dezenas-conferir" inputmode="numeric" placeholder="ex.: 04 15 23 37 42 58" autocomplete="off"></label>
+          <button type="button" class="botao secundario" id="aposta-aleatoria">Jogo aleatório</button>
+          <button type="button" class="botao secundario" id="limpar-aposta">Limpar</button>
+        </form>
+        <p class="nota" id="status-aposta"></p>
+      </article>
+
+      <article class="cartao">
+        <h2>Contra um concurso</h2>
+        <form class="filtro" id="form-concurso">
+          <label>Concurso <input type="number" id="concurso-conferir" min="1"></label>
+          <button type="button" class="botao secundario" id="ultimo-concurso">Último concurso</button>
+        </form>
+        <div id="resultado-concurso"></div>
+      </article>
+
+      <article class="cartao">
+        <h2>Em todo o histórico</h2>
+        <div id="resultado-historico"></div>
+      </article>
+
+      <article class="cartao">
+        <h2>Testar a sorte</h2>
+        <p class="nota">Sorteios simulados, totalmente ao acaso, conferidos contra o seu jogo. Serve para sentir na prática o tamanho das probabilidades.</p>
+        <div class="filtro">
+          <button type="button" class="botao" data-simular="1">Simular 1 sorteio</button>
+          <button type="button" class="botao secundario" data-simular="100">Simular 100</button>
+          <button type="button" class="botao secundario" data-simular="10000">Simular 10.000</button>
+          <button type="button" class="botao secundario" id="zerar-simulacao">Zerar</button>
+        </div>
+        <div id="resultado-simulacao"></div>
+      </article>
     </section>
 
     <section id="aba-probabilidades" class="aba" role="tabpanel" hidden>

@@ -1,4 +1,5 @@
 import { aoMudarTema } from "./graficos.js";
+import { criarConferir } from "./conferir.js";
 import { criarPainel } from "./painel.js";
 import { criarBacktest, criarCalculadora, criarGerador } from "./telas.js";
 import { dataBr, inteiro } from "./util.js";
@@ -8,7 +9,7 @@ new ResizeObserver(() => {
   document.body.style.setProperty("--altura-aviso", `${aviso.offsetHeight}px`);
 }).observe(aviso);
 
-const ABAS = ["estatisticas", "backtest", "gerador", "probabilidades"];
+const ABAS = ["estatisticas", "backtest", "gerador", "conferir", "probabilidades"];
 const desenhos = {};
 
 function mostrarAba() {
@@ -44,7 +45,12 @@ async function iniciar() {
   situacao.textContent = `${inteiro(concursos.length)} concursos, do 1º ao ${ultimo.numero} (${dataBr(ultimo.data)})`;
 
   desenhos.estatisticas = criarPainel(concursos);
-  criarGerador(concursos);
+  const conferir = criarConferir(concursos);
+  criarGerador(concursos, (dezenas) => {
+    conferir.definir(dezenas);
+    location.hash = "#conferir";
+    window.scrollTo(0, 0);
+  });
 
   const backtest = await carregar("dados/backtest.json").catch(() => null);
   desenhos.backtest = criarBacktest(backtest, document.getElementById("backtest-conteudo"));

@@ -127,6 +127,7 @@ output { font-weight: 600; color: var(--texto); font-size: 1.1rem; }
   cursor: pointer;
 }
 
+.botao.pequeno { margin-top: 0.6rem; padding: 0.3rem 0.75rem; font-size: 0.85rem; }
 .botao.secundario { background: transparent; color: var(--destaque); border: 1px solid var(--destaque); }
 .botao:focus-visible, .abas a:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
 
@@ -157,6 +158,32 @@ output { font-weight: 600; color: var(--texto); font-size: 1.1rem; }
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
 }
+
+.volante { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.3rem; max-width: 34rem; margin-bottom: 1rem; }
+
+.volante button {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: var(--texto);
+  font-weight: 600;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.volante button[aria-pressed="true"] { background: var(--destaque); border-color: var(--destaque); color: var(--superficie); }
+.volante button:focus-visible { outline: 2px solid var(--destaque); outline-offset: 1px; }
+
+.campo-largo { flex: 1 1 16rem; }
+.campo-largo input { width: 100%; }
+
+.bola.apagada { background: transparent; color: var(--texto-suave); border: 1px solid var(--borda); }
+
+.faixa-acertos { font-size: 1.05rem; font-weight: 600; margin: 0.5rem 0; }
 
 .jogos { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
 .jogos > li { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); padding: 0.8rem 1rem; }

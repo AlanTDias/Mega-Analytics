@@ -120,7 +120,7 @@ export function criarBacktest(dados, alvo) {
   return redesenhar;
 }
 
-export function criarGerador(concursos) {
+export function criarGerador(concursos, aoConferir) {
   const jaSorteadas = prepararSorteadas(concursos.map((c) => c.dezenas));
   const chances = new Map(tabela().map((l) => [l.dezenas, l]));
   const form = document.getElementById("form-gerador");
@@ -144,7 +144,13 @@ export function criarGerador(concursos) {
     atuais = gerar(n, jaSorteadas, k);
     lista.replaceChildren(
       ...atuais.map((jogo) =>
-        elemento("li", {}, bolas(jogo.dezenas), elemento("ul", {}, jogo.motivos.map((m) => elemento("li", {}, m)))),
+        elemento(
+          "li",
+          {},
+          bolas(jogo.dezenas),
+          elemento("ul", {}, jogo.motivos.map((m) => elemento("li", {}, m))),
+          botaoConferir(jogo.dezenas, aoConferir),
+        ),
       ),
     );
     copiar.hidden = !atuais.length;
@@ -162,6 +168,12 @@ export function criarGerador(concursos) {
     }
     setTimeout(() => (copiar.textContent = "Copiar jogos"), 2000);
   });
+}
+
+function botaoConferir(dezenas, aoConferir) {
+  const botao = elemento("button", { type: "button", classe: "botao secundario pequeno" }, "Conferir este jogo");
+  botao.addEventListener("click", () => aoConferir(dezenas));
+  return botao;
 }
 
 export function criarCalculadora() {
