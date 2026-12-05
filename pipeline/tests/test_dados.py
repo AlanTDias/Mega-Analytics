@@ -1,13 +1,12 @@
 import json
 
-import httpx
 import pytest
 from openpyxl import Workbook
 
 from megasena import historico
 from megasena.fonte import ErroFonte, Fonte, converter
 from megasena.historico import Concurso
-from megasena.importador import baixar_publicado, conferir_com_fonte, importar
+from megasena.importador import conferir_com_fonte, importar
 from megasena.planilha import ler_planilha, valor_monetario
 
 from .fabrica import URL, cliente, concursos, payload
@@ -41,6 +40,7 @@ def test_salvar_e_carregar_ida_e_volta(tmp_path):
     carregados = historico.carregar(caminho)
     assert [c.para_dict() for c in carregados] == [c.para_dict() for c in originais]
     assert json.loads(caminho.read_text(encoding="utf-8"))["total"] == 5
+    assert "atualizado_em" not in caminho.read_text(encoding="utf-8")
 
 
 def test_integridade_detecta_falhas():
@@ -96,21 +96,13 @@ def test_conferencia_com_fonte(tmp_path):
     assert any("13" in d for d in divergencias)
 
 
-def test_baixar_publicado():
-    dados = {"concursos": [c.para_dict() for c in concursos(3)]}
-    ok = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=dados)))
-    ausente = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(404)))
-    assert len(baixar_publicado("https://site.test/x", ok)) == 3
-    assert baixar_publicado("https://site.test/x", ausente) == []
-
-
-def test_importacao_usa_site_publicado_como_base(tmp_path, monkeypatch):
-    from megasena import importador
-    monkeypatch.setattr(importador, "baixar_publicado", lambda url: concursos(18))
-    chamadas = []
-    relatorio = importar(tmp_path / "h.json", fonte(20, chamadas=chamadas), url_site="https://site.test/")
-    assert relatorio.total == 20 and relatorio.novos == 2
-    assert sorted(c for c in chamadas if c not in ("", "api")) == ["19"]
+def test_salvar_so_reescreve_quando_muda(tmp_path):
+    caminho = tmp_path / "h.json"
+    assert historico.salvar(caminho, concursos(3)) is True
+    assert historico.salvar(caminho, concursos(3)) is False
+    assert historico.salvar(caminho, concursos(4)) is True
+    linhas = caminho.read_text(encoding="utf-8").splitlines()
+    assert len(linhas) == 6 and linhas[1].startswith('{"numero":1,')
 
 
 @pytest.mark.parametrize("entrada,esperado", [("R$ 1.234,56", 1234.56), ("0,00", 0.0), (None, 0.0), (17.5, 17.5), ("", 0.0)])

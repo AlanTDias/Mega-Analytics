@@ -1,6 +1,6 @@
 import json
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import date
 from pathlib import Path
 
 FAIXAS = ("sena", "quina", "quadra")
@@ -52,17 +52,21 @@ def carregar(caminho: Path) -> list[Concurso]:
     return [Concurso.de_dict(c) for c in dados["concursos"]]
 
 
-def salvar(caminho: Path, concursos: list[Concurso]) -> None:
-    caminho.parent.mkdir(parents=True, exist_ok=True)
+def serializar(concursos: list[Concurso]) -> str:
     ordenados = sorted(concursos, key=lambda c: c.numero)
-    conteudo = {
-        "atualizado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "total": len(ordenados),
-        "concursos": [c.para_dict() for c in ordenados],
-    }
+    linhas = ",\n".join(json.dumps(c.para_dict(), ensure_ascii=False, separators=(",", ":")) for c in ordenados)
+    return f'{{"total":{len(ordenados)},"concursos":[\n{linhas}\n]}}\n'
+
+
+def salvar(caminho: Path, concursos: list[Concurso]) -> bool:
+    conteudo = serializar(concursos)
+    if caminho.exists() and caminho.read_text(encoding="utf-8") == conteudo:
+        return False
+    caminho.parent.mkdir(parents=True, exist_ok=True)
     temporario = caminho.with_suffix(".tmp")
-    temporario.write_text(json.dumps(conteudo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    temporario.write_text(conteudo, encoding="utf-8", newline="\n")
     temporario.replace(caminho)
+    return True
 
 
 def mesclar(existentes: list[Concurso], novos: list[Concurso]) -> list[Concurso]:

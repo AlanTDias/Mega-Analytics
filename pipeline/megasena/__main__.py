@@ -25,10 +25,10 @@ def fonte_configurada() -> Fonte | None:
 
 def cmd_importar(args) -> int:
     fonte = None if args.sem_fonte else fonte_configurada()
-    if fonte is None and not args.planilha and not args.url_site:
+    if fonte is None and not args.planilha:
         print("Nada a importar: configure FONTE_RESULTADOS_URL ou use --planilha.", file=sys.stderr)
         return 1
-    relatorio = importar(caminho_historico(), fonte, args.planilha, args.url_site, progresso)
+    relatorio = importar(caminho_historico(), fonte, args.planilha, progresso)
     if fonte and relatorio.total:
         relatorio.divergencias = conferir_com_fonte(historico.carregar(caminho_historico()), fonte)
     print(resumo(relatorio))
@@ -81,7 +81,6 @@ def cmd_tudo(args) -> int:
 
 def adicionar_opcoes_importar(p) -> None:
     p.add_argument("--planilha", type=Path, help="Planilha .xlsx com o histórico")
-    p.add_argument("--url-site", help="Site publicado de onde baixar o histórico anterior")
     p.add_argument("--sem-fonte", action="store_true", help="Não consulta a fonte online")
 
 

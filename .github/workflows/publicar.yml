@@ -3,9 +3,6 @@ name: Publicar site
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: "0 3 * * 0,3,5"
-    - cron: "0 12 * * 0,3,5"
   workflow_dispatch:
 
 permissions:
@@ -44,11 +41,12 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v6
 
-      - name: Atualizar dados, backtest e site
+      - name: Conferir histórico, rodar backtest e montar o site
         working-directory: pipeline
-        env:
-          FONTE_RESULTADOS_URL: ${{ secrets.FONTE_RESULTADOS_URL }}
-        run: python -m megasena tudo --url-site "${{ steps.pages.outputs.base_url }}"
+        run: |
+          python -m megasena conferir
+          python -m megasena backtest
+          python -m megasena publicar
 
       - uses: actions/upload-pages-artifact@v5
         with:

@@ -29,7 +29,8 @@
 *.log
 /*.json
 
-/dados/
+/dados/*
+!/dados/historico.json
 /site_publicado/
 /exports/
 

@@ -1,10 +1,8 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import httpx
-
 from . import historico
-from .fonte import CABECALHOS, Fonte
+from .fonte import Fonte
 from .historico import Concurso
 from .planilha import ler_planilha
 
@@ -20,18 +18,6 @@ class Relatorio:
     @property
     def ok(self) -> bool:
         return not self.problemas and not self.divergencias
-
-
-def baixar_publicado(url_site: str, cliente=None) -> list[Concurso]:
-    url = url_site.rstrip("/") + "/dados/historico.json"
-    cliente = cliente or httpx.Client(headers=CABECALHOS, timeout=60, follow_redirects=True)
-    try:
-        resposta = cliente.get(url)
-        if resposta.status_code != 200:
-            return []
-        return [Concurso.de_dict(c) for c in resposta.json()["concursos"]]
-    except (httpx.HTTPError, ValueError, KeyError):
-        return []
 
 
 def conferir_com_fonte(concursos: list[Concurso], fonte: Fonte, quantidade: int = 5) -> list[str]:
@@ -54,12 +40,9 @@ def importar(
     caminho: Path,
     fonte: Fonte | None = None,
     planilha: Path | None = None,
-    url_site: str | None = None,
     progresso=None,
 ) -> Relatorio:
     concursos = historico.carregar(caminho)
-    if not concursos and url_site:
-        concursos = baixar_publicado(url_site)
     antes = {c.numero for c in concursos}
 
     if planilha:
