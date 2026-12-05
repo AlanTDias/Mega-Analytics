@@ -3,18 +3,127 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Estatísticas do histórico da Mega-Sena, backtest de estratégias contra o acaso, gerador de jogos pouco populares e calculadora de probabilidades.">
   <title>Mega-Sena Analytics</title>
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <h1>Mega-Sena Analytics</h1>
+      <p class="subtitulo" id="situacao">Carregando histórico…</p>
+    </div>
+    <nav class="abas" role="tablist">
+      <a href="#estatisticas" role="tab" data-aba="estatisticas">Estatísticas</a>
+      <a href="#backtest" role="tab" data-aba="backtest">Backtest</a>
+      <a href="#gerador" role="tab" data-aba="gerador">Gerador</a>
+      <a href="#probabilidades" role="tab" data-aba="probabilidades">Probabilidades</a>
+    </nav>
+  </header>
+
   <main>
-    <h1>Mega-Sena Analytics</h1>
-    <p>Estatísticas, backtest e calculadora de probabilidades.</p>
+    <section id="aba-estatisticas" class="aba" role="tabpanel">
+      <form class="filtro" id="filtro">
+        <label>Período
+          <select id="periodo">
+            <option value="todos">Todo o histórico</option>
+            <option value="100">Últimos 100 concursos</option>
+            <option value="500">Últimos 500 concursos</option>
+            <option value="1000">Últimos 1000 concursos</option>
+            <option value="datas">Entre datas</option>
+          </select>
+        </label>
+        <label>De <input type="date" id="data-inicio"></label>
+        <label>Até <input type="date" id="data-fim"></label>
+      </form>
+
+      <div class="indicadores" id="indicadores"></div>
+
+      <article class="cartao">
+        <h2>Frequência de cada dezena</h2>
+        <p class="nota">Percentual de concursos em que a dezena saiu: no período escolhido e em todo o histórico. Num sorteio justo, o esperado é 10% para todas.</p>
+        <div class="grafico alto"><canvas id="g-frequencia"></canvas></div>
+      </article>
+
+      <article class="cartao">
+        <h2>Atraso de cada dezena</h2>
+        <p class="nota">Concursos desde a última vez que a dezena saiu (até o fim do período) e o maior atraso registrado no período.</p>
+        <div class="grafico alto"><canvas id="g-atraso"></canvas></div>
+      </article>
+
+      <div class="grade">
+        <article class="cartao">
+          <h2>Pares e ímpares</h2>
+          <p class="nota">Quantidade de dezenas pares por concurso, comparada com o esperado pelo acaso.</p>
+          <div class="grafico"><canvas id="g-pares"></canvas></div>
+        </article>
+        <article class="cartao">
+          <h2>Soma das dezenas</h2>
+          <p class="nota">Distribuição da soma das 6 dezenas sorteadas.</p>
+          <div class="grafico"><canvas id="g-soma"></canvas></div>
+        </article>
+        <article class="cartao">
+          <h2>Dezenas por faixa</h2>
+          <p class="nota">Média de dezenas por concurso em cada faixa. O esperado é 1,0 em todas.</p>
+          <div class="grafico"><canvas id="g-faixas"></canvas></div>
+        </article>
+        <article class="cartao">
+          <h2>Sequências e repetições</h2>
+          <p class="nota">Pares de números seguidos no mesmo concurso e dezenas repetidas do concurso anterior.</p>
+          <div class="grafico"><canvas id="g-sequencias"></canvas></div>
+        </article>
+      </div>
+
+      <p class="lembrete">Estas estatísticas descrevem o passado. Como cada sorteio é independente, nenhuma delas muda a chance de qualquer dezena no próximo concurso.</p>
+    </section>
+
+    <section id="aba-backtest" class="aba" role="tabpanel" hidden>
+      <div id="backtest-conteudo"><p class="nota">Carregando backtest…</p></div>
+    </section>
+
+    <section id="aba-gerador" class="aba" role="tabpanel" hidden>
+      <article class="cartao">
+        <h2>Gerador anti-popular</h2>
+        <p>Gera jogos fora dos padrões que muita gente escolhe: datas de aniversário, sequências, desenhos no volante, combinações já sorteadas e jogos famosos.</p>
+        <p class="destaque">Isso <strong>não aumenta</strong> a chance de acertar. Todo jogo tem a mesma chance. A vantagem é outra: se ganhar, há menos gente com o mesmo jogo para dividir o prêmio.</p>
+        <form class="filtro" id="form-gerador">
+          <label>Quantidade de jogos <input type="number" id="qtd-jogos" min="1" max="50" value="5"></label>
+          <button type="submit" class="botao">Gerar jogos</button>
+          <button type="button" class="botao secundario" id="copiar-jogos" hidden>Copiar jogos</button>
+        </form>
+      </article>
+      <ol class="jogos" id="lista-jogos"></ol>
+    </section>
+
+    <section id="aba-probabilidades" class="aba" role="tabpanel" hidden>
+      <article class="cartao">
+        <h2>Calculadora de probabilidades</h2>
+        <p class="nota">Chance de acerto para uma aposta com 6 a 20 dezenas. Apostar mais dezenas equivale a fazer todos os jogos simples contidos nela.</p>
+        <form class="filtro">
+          <label>Dezenas apostadas
+            <input type="range" id="dezenas-apostadas" min="6" max="20" value="6">
+            <output id="dezenas-valor">6</output>
+          </label>
+        </form>
+        <div class="indicadores" id="chances"></div>
+      </article>
+      <article class="cartao">
+        <h2>Tabela completa</h2>
+        <div class="tabela-rolagem">
+          <table id="tabela-probabilidades">
+            <thead><tr><th>Dezenas</th><th>Jogos simples</th><th>Sena</th><th>Quina</th><th>Quadra</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
   </main>
+
   <footer class="aviso">
     Cada sorteio é independente e aleatório. Nenhuma estratégia aumenta a chance de acerto.
     Jogo simples de 6 dezenas: sena 1 em 50.063.860 · quina 1 em 154.518 · quadra 1 em 2.332.
   </footer>
+  <script src="js/vendor/chart.umd.min.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
