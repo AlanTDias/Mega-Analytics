@@ -1,0 +1,33 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding-bottom: calc(var(--altura-aviso, 5rem) + 1rem);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #1f2937;
+  background: #f9fafb;
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.aviso {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.8rem;
+  text-align: center;
+  color: #374151;
+  background: #e5e7eb;
+  border-top: 1px solid #d1d5db;
+}
+
+@media (max-width: 480px) {
+  body { padding-bottom: calc(var(--altura-aviso, 9rem) + 1rem); }
+}
